@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metro Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Metro Face Recognition System</h1>
+        <p>Enhancing security and operational efficiency in metro stations.</p>
+    </header>
+
+    <main>
+        <!-- Create ID Section -->
+        <section id="create-id-section">
+            <h2>Create Your ID</h2>
+            <form id="create-id-form">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+
+                <button type="button" id="generate-id">Generate ID</button>
+            </form>
+            <p id="generated-id"></p>
+        </section>
+
+        <!-- Passenger Details Section -->
+        <section id="passenger-details">
+            <h2>Passenger Details</h2>
+            <div class="pass-option">
+                <label for="pass-type">Select Pass Type:</label>
+                <select id="pass-type">
+                    <option value="">--Select Pass Type--</option>
+                    <option value="monthly">Monthly Pass</option>
+                    <option value="weekly">Weekly Pass</option>
+                    <option value="full-day">Full Day Pass</option>
+                    <option value="one-time">One Time Use Pass</option>
+                </select>
+            </div>
+            <button id="submit-pass">Submit</button>
+            <button id="cancel-pass">Cancel Pass</button> <!-- New Cancel Button -->
+            <p id="pass-message"></p> <!-- Message display area -->
+        </section>
+
+        <!-- File Upload Section -->
+        <section id="upload-section">
+            <h2>Upload Your Photo</h2>
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/*">
+                <button type="submit">Upload</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Metro Face Recognition Project. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript to Handle ID Generation and Pass Selection -->
+    <script src="index.js"></script>
+
+    <!-- JavaScript Code -->
+    <script>
+        document.getElementById('generate-id').addEventListener('click', function() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            if (name && email) {
+                // Simple ID generation logic: combine name and current timestamp
+                const uniqueID = `${name.replace(/\s+/g, '_')}_${Date.now()}`;
+                document.getElementById('generated-id').innerText = `Your Generated ID: ${uniqueID}`;
+            } else {
+                alert("Please fill in all fields.");
+            }
+        });
+
+        // Event listener for pass type selection and submit button
+        document.getElementById('submit-pass').addEventListener('click', function() {
+            const selectedPass = document.getElementById('pass-type').value;
+            const messageElement = document.getElementById('pass-message');
+
+            if (selectedPass) {
+                messageElement.innerText = `You have selected the ${selectedPass.charAt(0).toUpperCase() + selectedPass.slice(1)}.`;
+                
+                // Optionally send this selection to your backend here.
+                
+            } else {
+                messageElement.innerText = "Please select a pass type.";
+            }
+        });
+
+        // Event listener for cancel pass button
+        document.getElementById('cancel-pass').addEventListener('click', function() {
+            const selectedPass = document.getElementById('pass-type').value;
+            const messageElement = document.getElementById('pass-message');
+
+            if (selectedPass) {
+                fetch('/api/cancel_pass', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ pass_type: selectedPass }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    messageElement.innerText = data.message;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    messageElement.innerText = "An error occurred while cancelling the pass.";
+                });
+                
+            } else {
+                messageElement.innerText = "Please select a pass type to cancel.";
+            }
+        });
+    </script>
+
+</body>
+</html>
